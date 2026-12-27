@@ -1,0 +1,35 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, name: macOS }
+          - { os: windows-latest, name: Windows }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Mac signieren (ad hoc), AU pruefen, packen
+        if: runner.os == 'macOS'
+        run: |
+          cd build/SteckiRoom_artefacts/Release
+          codesign --force --deep -s - "VST3/Stecki Room.vst3" "AU/Stecki Room.component" "Standalone/Stecki Room.app"
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "AU/Stecki Room.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aufx Strm Stck
+          mkdir paket && cp -R VST3/*.vst3 AU/*.component Standalone/*.app paket/
+          ditto -c -k paket "$GITHUB_WORKSPACE/SteckiRoom-macOS.zip"
+      - name: Windows packen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path "build/SteckiRoom_artefacts/Release/VST3/*.vst3","build/SteckiRoom_artefacts/Release/Standalone/*.exe" -DestinationPath SteckiRoom-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SteckiRoom-${{ matrix.name }}
+          path: SteckiRoom-*.zip
