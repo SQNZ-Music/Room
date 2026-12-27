@@ -6,7 +6,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, name: macOS }
+          - { os: macos-15-intel, name: macOS }
           - { os: windows-latest, name: Windows }
     runs-on: ${{ matrix.os }}
     steps:
@@ -22,6 +22,7 @@ jobs:
           mkdir -p ~/Library/Audio/Plug-Ins/Components
           cp -R "AU/Stecki Room.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
+          lipo -archs "AU/Stecki Room.component/Contents/MacOS/Stecki Room"
           auval -v aufx Strm Stck
           mkdir paket && cp -R VST3/*.vst3 AU/*.component Standalone/*.app paket/
           ditto -c -k paket "$GITHUB_WORKSPACE/SteckiRoom-macOS.zip"
