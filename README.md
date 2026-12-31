@@ -6,7 +6,7 @@ Algorithmischer Raumhall als VST3, AU (nur Mac) und Standalone-App.
 ein einziger dichter Raum ohne Modulation, Raumvolumen in m³, getrennte Nachhallzeiten für Bass und
 Höhen, eine einzelne erste Reflexion und Freeze. Der DSP-Code ist neu geschrieben. Es ist keine
 Emulation: Der Original-Algorithmus ist nicht öffentlich, und es wurde nicht gegen ein Gerät
-abgeglichen. Das Projekt steht in keiner Verbindung zu Quantec.
+abgeglichen. Das Projekt steht in keiner Verbindung .
 
 ## Auf dem Mac bauen
 
